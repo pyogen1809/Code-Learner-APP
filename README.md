@@ -27,10 +27,16 @@ A local, distraction-free **C programming apprenticeship workbench** designed fo
 
 ## Prerequisites
 
-- **Node.js 24+** (uses native `node:sqlite`)
-- **Optional:** Local C compiler (`gcc`, `clang`, or `zig cc`) for <100ms offline compilation. If not installed, the workbench automatically falls back to the Wandbox `gcc-head-c` sandbox.
+- **Node.js 22+**
+- **Optional:** Local C compiler (`gcc`, `clang`, or `zig cc`) for <100ms offline compilation. If not installed (or when deployed on Vercel), the workbench automatically falls back to the Wandbox `gcc-head-c` sandbox.
 
-## Quick Start
+## Deploy to Vercel
+
+1. Import this GitHub repository in Vercel.
+2. Vercel auto-detects `vercel.json` (builds `dist/` via `npm run build:client` and deploys `api/index.ts` as a serverless API).
+3. *(Optional)* Add `GEMINI_API_KEY` in Vercel **Project Settings → Environment Variables** (or users can enter a key in the UI). Progress is persisted per browser in `localStorage`.
+
+## Quick Start (Local)
 
 ```bash
 npm install

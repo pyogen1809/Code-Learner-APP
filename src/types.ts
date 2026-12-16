@@ -95,6 +95,10 @@ export interface TaskData {
   starterCode: string;
   sampleTestCases: TestCase[];
   totalTestCount: number;
+  testCases: TestCase[];
+  workingSolution: string;
+  optimalSolution: string;
+  optimalRationale: string;
   progress: {
     status: TaskStatus;
     attempts: number;

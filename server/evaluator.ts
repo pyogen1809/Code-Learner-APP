@@ -8,34 +8,20 @@ export type TaskStatus =
   | 'PASS_SUBOPTIMAL'
   | 'PASS_OPTIMAL';
 
-export interface TaskRecord {
-  id: number;
-  topic_id: number;
-  variant_index: number;
+export interface EvaluatableTask {
+  topicOrderIndex: number;
   title: string;
-  how_it_works: string;
-  tools_json: string;
-  recommended_tools_json: string;
-  task_prompt: string;
-  checkpoints_json: string;
-  hints_json: string;
-  worked_example_json: string;
-  expected_output_preview: string;
-  starter_code: string;
-  test_cases_json: string;
-  working_solution: string;
-  optimal_solution: string;
-  optimal_rationale: string;
+  taskPrompt: string;
+  testCases: TestCase[];
+  workingSolution: string;
+  optimalSolution: string;
+  optimalRationale: string;
 }
 
-export interface ProgressRecord {
-  task_id: number;
+export interface EvaluationInputProgress {
   status: TaskStatus;
   attempts: number;
-  optimize_attempts: number;
-  stuck_level: number;
-  current_code: string;
-  last_feedback_json: string;
+  optimizeAttempts: number;
 }
 
 export interface EvaluationOutcome {
@@ -191,14 +177,12 @@ function buildFailureDiagnostic(suite: SuiteResult, code: string): string {
 }
 
 export async function evaluateCSubmission(
-  task: TaskRecord,
-  topicOrderIndex: number,
-  progress: ProgressRecord,
+  task: EvaluatableTask,
+  progress: EvaluationInputProgress,
   code: string,
   apiKey: string
 ): Promise<EvaluationOutcome> {
-  const testCases = JSON.parse(task.test_cases_json) as TestCase[];
-  const suite = await runCTestSuite(code, testCases);
+  const suite = await runCTestSuite(code, task.testCases);
 
   if (!suite.compiled || !suite.allPassed) {
     const rawDiag = buildFailureDiagnostic(suite, code);
@@ -209,11 +193,11 @@ export async function evaluateCSubmission(
         status: 'LOCKED_REWRITE',
         banner: 'LOCKED — REWRITE REQUIRED',
         attempts: 3,
-        optimizeAttempts: progress.optimize_attempts,
+        optimizeAttempts: progress.optimizeAttempts,
         diagnostic: `${rawDiag}\n\nAdvancement remains locked until your rewritten implementation compiles and passes all tests.`,
         suite,
-        referenceCode: task.working_solution,
-        referenceRationale: task.optimal_rationale,
+        referenceCode: task.workingSolution,
+        referenceRationale: task.optimalRationale,
         canProceed: false,
         aiPowered: false,
       };
@@ -225,7 +209,7 @@ export async function evaluateCSubmission(
       const aiRes = await callGeminiJson<{ diagnostic: string }>(
         apiKey,
         `You are a clear, supportive Senior C Engineer reviewing a beginner's submission. Do NOT write the solution or give away the exact code fix.
-Task: ${task.task_prompt}
+Task: ${task.taskPrompt}
 Submitted Code:
 ${code}
 Execution Output:
@@ -241,11 +225,11 @@ Explain what failed in 2 concise plain-English sentences without writing the ans
         status: 'LOCKED_REWRITE',
         banner: 'LOCKED — REWRITE REQUIRED',
         attempts: 3,
-        optimizeAttempts: progress.optimize_attempts,
+        optimizeAttempts: progress.optimizeAttempts,
         diagnostic: `${aiDiag ?? rawDiag}\n\nAttempt limit (3/3) reached. Read the Working Reference Solution, clear your editor, and type it from memory (Run Local + Submit) to continue.`,
         suite,
-        referenceCode: task.working_solution,
-        referenceRationale: task.optimal_rationale,
+        referenceCode: task.workingSolution,
+        referenceRationale: task.optimalRationale,
         canProceed: false,
         aiPowered: Boolean(aiDiag),
       };
@@ -256,7 +240,7 @@ Explain what failed in 2 concise plain-English sentences without writing the ans
       status: 'FAIL_RETRY',
       banner: 'FAIL — LOGIC/OUTPUT ERROR',
       attempts: nextAttempts,
-      optimizeAttempts: progress.optimize_attempts,
+      optimizeAttempts: progress.optimizeAttempts,
       diagnostic: aiDiag ?? rawDiag,
       suite,
       canProceed: false,
@@ -270,17 +254,17 @@ Explain what failed in 2 concise plain-English sentences without writing the ans
       status: 'PASS_OPTIMAL',
       banner: 'PASS — OPTIMAL',
       attempts: progress.attempts,
-      optimizeAttempts: progress.optimize_attempts,
+      optimizeAttempts: progress.optimizeAttempts,
       diagnostic: 'Rewrite verified. You can practice another drill on this topic or advance to the next topic.',
       suite,
-      referenceCode: task.optimal_solution,
-      referenceRationale: task.optimal_rationale,
+      referenceCode: task.optimalSolution,
+      referenceRationale: task.optimalRationale,
       canProceed: true,
       aiPowered: false,
     };
   }
 
-  const heuristic = heuristicOptimalityCheck(topicOrderIndex, code, suite.warnings);
+  const heuristic = heuristicOptimalityCheck(task.topicOrderIndex, code, suite.warnings);
   let isOptimal = heuristic.isOptimal;
   let rationale = heuristic.reason;
   let aiPowered = false;
@@ -291,10 +275,10 @@ Explain what failed in 2 concise plain-English sentences without writing the ans
       `You are a strict Senior C Engineer.
 Judge optimality STRICTLY on: time/space complexity, input/bounds safety, zero compiler warnings, and clean structure. Never penalize variable naming.
 Compiler warnings: ${suite.warnings || 'None'}
-Task: ${task.task_prompt}
+Task: ${task.taskPrompt}
 Optimal Reference:
-${task.optimal_solution}
-Reference Rationale: ${task.optimal_rationale}
+${task.optimalSolution}
+Reference Rationale: ${task.optimalRationale}
 Submitted Passing Code:
 ${code}
 Return JSON: {"optimal": true|false, "feedback": "2 concise engineering sentences."}`
@@ -312,18 +296,18 @@ Return JSON: {"optimal": true|false, "feedback": "2 concise engineering sentence
       status: 'PASS_OPTIMAL',
       banner: 'PASS — OPTIMAL',
       attempts: progress.attempts,
-      optimizeAttempts: progress.optimize_attempts,
+      optimizeAttempts: progress.optimizeAttempts,
       diagnostic: rationale,
       suite,
-      referenceCode: task.optimal_solution,
-      referenceRationale: task.optimal_rationale,
+      referenceCode: task.optimalSolution,
+      referenceRationale: task.optimalRationale,
       canProceed: true,
       aiPowered,
     };
   }
 
   const nextOpt =
-    progress.status === 'PASS_SUBOPTIMAL' ? Math.min(3, progress.optimize_attempts + 1) : 0;
+    progress.status === 'PASS_SUBOPTIMAL' ? Math.min(3, progress.optimizeAttempts + 1) : 0;
 
   return {
     state: 'STATE_C',
@@ -333,8 +317,8 @@ Return JSON: {"optimal": true|false, "feedback": "2 concise engineering sentence
     optimizeAttempts: nextOpt,
     diagnostic: rationale,
     suite,
-    referenceCode: task.optimal_solution,
-    referenceRationale: task.optimal_rationale,
+    referenceCode: task.optimalSolution,
+    referenceRationale: task.optimalRationale,
     canProceed: true,
     aiPowered,
   };

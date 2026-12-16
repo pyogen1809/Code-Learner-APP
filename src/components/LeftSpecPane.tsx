@@ -6,10 +6,10 @@ import type { RunResult, TaskData, TopicData } from '../types';
 interface LeftSpecPaneProps {
   topic: TopicData;
   task: TaskData;
-  onTaskUpdated: (updated: TaskData) => void;
+  onRevealHint: () => void;
 }
 
-export function LeftSpecPane({ topic, task, onTaskUpdated }: LeftSpecPaneProps) {
+export function LeftSpecPane({ topic, task, onRevealHint }: LeftSpecPaneProps) {
   const [showTools, setShowTools] = useState(false);
   const [showHowItWorks, setShowHowItWorks] = useState(false);
   const [showExample, setShowExample] = useState(false);
@@ -18,7 +18,6 @@ export function LeftSpecPane({ topic, task, onTaskUpdated }: LeftSpecPaneProps) 
   const [prediction, setPrediction] = useState('');
   const [exampleRun, setExampleRun] = useState<RunResult | null>(null);
   const [runningExample, setRunningExample] = useState(false);
-  const [loadingHint, setLoadingHint] = useState(false);
 
   useEffect(() => {
     setShowTools(false);
@@ -42,22 +41,11 @@ export function LeftSpecPane({ topic, task, onTaskUpdated }: LeftSpecPaneProps) 
   const newTools = hints.filter((h) => h.level === 'full' && h.what);
   const stuckLevel = task.progress.stuckLevel ?? 0;
 
-  const handleRevealHint = async () => {
-    if (stuckLevel >= 3 || loadingHint) return;
-    setLoadingHint(true);
-    try {
-      const res = await api.revealNextHint(task.id);
-      onTaskUpdated(res.task);
-    } finally {
-      setLoadingHint(false);
-    }
-  };
-
   const handleRunExample = async () => {
-    if (runningExample) return;
+    if (!task.workedExample || runningExample) return;
     setRunningExample(true);
     try {
-      const res = await api.runExample(task.id);
+      const res = await api.runCode(task.workedExample.code, '');
       setExampleRun(res);
     } finally {
       setRunningExample(false);
@@ -121,15 +109,11 @@ export function LeftSpecPane({ topic, task, onTaskUpdated }: LeftSpecPaneProps) 
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
-              onClick={handleRevealHint}
-              disabled={stuckLevel >= 3 || loadingHint}
+              onClick={onRevealHint}
+              disabled={stuckLevel >= 3}
               className="flex items-center gap-1.5 rounded border border-zinc-700 bg-[#141820] px-2.5 py-1 font-mono text-[11px] text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800 disabled:opacity-50"
             >
-              {loadingHint ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
-              ) : (
-                <HelpCircle className="h-3 w-3 text-amber-400" />
-              )}
+              <HelpCircle className="h-3 w-3 text-amber-400" />
               <span>
                 {stuckLevel === 0
                   ? "I'm stuck (Hint 1/3)"

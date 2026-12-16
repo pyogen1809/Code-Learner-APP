@@ -68,7 +68,12 @@ export function RightReviewPane({
     if (!question.trim() || asking) return;
     setAsking(true);
     try {
-      const res = await api.askConcept(task.id, question.trim(), selectedCode);
+      const res = await api.askConcept({
+        title: task.title,
+        howItWorks: task.howItWorks,
+        question: question.trim(),
+        selectedCode,
+      });
       setQaReply(res.answer);
       setQuestion('');
     } catch (err) {

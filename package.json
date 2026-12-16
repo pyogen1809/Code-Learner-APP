@@ -4,10 +4,14 @@
   "description": "Local C programming apprenticeship workbench with active-recall drills, 3-attempt code review, and fading scaffolding.",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "concurrently -k -n SERVER,CLIENT -c blue,green \"npm run dev:server\" \"npm run dev:client\"",
     "dev:server": "tsx watch server/index.ts",
     "dev:client": "node scripts/build-client.mjs --watch",
+    "build:client": "node scripts/build-client.mjs",
     "build": "node scripts/build-client.mjs && tsc -p tsconfig.server.json",
     "start": "node dist-server/index.js",
     "typecheck": "tsc --noEmit"

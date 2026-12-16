@@ -26,7 +26,7 @@ export function SettingsModal({
     try {
       const clean = apiKey.trim();
       setStoredGeminiKey(clean);
-      const res = await api.saveGeminiKeyToEnv(clean);
+      const res = await api.saveGeminiKey(clean);
       onSaved(res.hasServerGeminiKey);
       onClose();
     } catch (err) {
