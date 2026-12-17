@@ -119,42 +119,36 @@ function heuristicOptimalityCheck(
       reason: 'Include `#include <stdio.h>` on line 1 so your C skeleton is ready for standard I/O.',
     };
   }
-  if (topicOrderIndex === 4 && /\/\s*[A-Za-z0-9_]+/.test(clean) && !/\(double\)/.test(clean)) {
+  if (/(?:^|[;{}])\s*scanf\s*\(/m.test(clean)) {
     return {
       isOptimal: false,
-      reason: 'Cast an operand with `(double)` before dividing so integer division does not truncate decimals.',
+      reason: 'Check scanf() return count (e.g., `if (scanf(...) != 1)`) before using read variables.',
     };
   }
-  if (topicOrderIndex === 5 && /scanf\s*\(/.test(clean) && !/scanf\s*\([^)]*\)\s*(!=|==|<)/.test(clean)) {
-    return {
-      isOptimal: false,
-      reason: 'Check scanf() return count before using the variable so invalid input does not leave uninitialized data unchecked.',
-    };
-  }
-  if (topicOrderIndex === 11 && /\*\s*\w+/.test(clean) && !/!\s*\w+/.test(clean)) {
+  if (topicOrderIndex === 10 && /void\s+\w+\s*\([^)]*\*([A-Za-z_]\w*)/.test(clean) && !/!\s*\w+|==\s*NULL|!=\s*NULL/.test(clean)) {
     return {
       isOptimal: false,
       reason: 'Check pointer arguments against NULL before dereferencing (*p).',
     };
   }
   if (topicOrderIndex === 13) {
-    if (!/malloc\s*\(/.test(clean) || !/free\s*\(/.test(clean)) {
+    if (!/(malloc|calloc|realloc)\s*\(/.test(clean) || !/free\s*\(/.test(clean)) {
       return {
         isOptimal: false,
-        reason: 'Manual memory tasks require pairing malloc() with free() before returning.',
+        reason: 'Dynamic memory tasks require pairing malloc/calloc/realloc with free() before returning.',
       };
     }
-    if (!/==\s*NULL|!\s*\w+/.test(clean)) {
+    if (!/==\s*NULL|!=\s*NULL|!\s*\w+/.test(clean)) {
       return {
         isOptimal: false,
-        reason: 'Always verify malloc() did not return NULL before writing into the pointer.',
+        reason: 'Always verify heap allocations against NULL before dereferencing.',
       };
     }
   }
-  if ((topicOrderIndex === 14 || topicOrderIndex === 15) && /malloc\s*\(/.test(clean)) {
+  if (topicOrderIndex >= 15 && /malloc\s*\(|calloc\s*\(|realloc\s*\(/.test(clean)) {
     return {
       isOptimal: false,
-      reason: 'Real-time embedded filters and PID controllers should run in fixed stack/struct memory with zero malloc calls.',
+      reason: 'Real-time filters, RPN stacks, and PID controllers should run in bounded stack/struct memory with zero dynamic heap allocation.',
     };
   }
 

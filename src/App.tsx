@@ -113,9 +113,20 @@ export default function App() {
     const tp = topics[topicIdx];
     if (!tp || tp.locked) return;
     setActiveTopicIndex(topicIdx);
-    const dIdx = Math.max(0, tp.tasks.length - 1);
+    const firstUnpassed = tp.tasks.findIndex(
+      (tk) => tk.progress.status !== 'PASS_OPTIMAL' && tk.progress.status !== 'PASS_SUBOPTIMAL'
+    );
+    const dIdx = firstUnpassed >= 0 ? firstUnpassed : Math.max(0, tp.tasks.length - 1);
     setActiveTaskIndex(dIdx);
     syncEditorToTask(tp.tasks[dIdx]);
+  };
+
+  const handleNextDrill = () => {
+    if (!currentTopic) return;
+    const nextIdx = activeTaskIndex + 1;
+    if (nextIdx < currentTopic.tasks.length) {
+      handleSelectDrill(nextIdx);
+    }
   };
 
   const handleSelectDrill = (taskIdx: number) => {
@@ -386,9 +397,12 @@ export default function App() {
                 task={currentTask}
                 userCode={code}
                 selectedCode={selectedCode}
+                hasNextDrill={activeTaskIndex + 1 < currentTopic.tasks.length}
+                nextDrillLabel={`Next Drill (${activeTaskIndex + 2}/${currentTopic.tasks.length})`}
                 hasNextTopic={Boolean(nextTopic)}
                 nextTopicLocked={Boolean(nextTopic?.locked)}
                 practicing={practicing}
+                onNextDrill={handleNextDrill}
                 onPracticeAnother={handlePracticeAnother}
                 onNextTopic={handleNextTopic}
                 onClearForRewrite={handleClearEditor}

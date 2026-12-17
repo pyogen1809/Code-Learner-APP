@@ -77,11 +77,71 @@ export interface WorkedExample {
   expectedOutput: string;
 }
 
+export type VisualMode =
+  | 'pipeline'
+  | 'memory'
+  | 'flow'
+  | 'array'
+  | 'pointer'
+  | 'bits'
+  | 'struct_heap'
+  | 'pid';
+
+export interface VisualMemoryCell {
+  name: string;
+  type: string;
+  value: string;
+  address?: string;
+  changed?: boolean;
+  pointsTo?: string;
+  freed?: boolean;
+}
+
+export interface VisualBitRow {
+  label: string;
+  bits: string;
+  highlightMask?: string;
+}
+
+export interface VisualArrayCell {
+  index: string;
+  value: string;
+  active?: boolean;
+  highlight?: 'read' | 'write' | 'null';
+}
+
+export interface AnimationFrame {
+  activeLine: number;
+  caption: string;
+  stdout?: string;
+  memory?: VisualMemoryCell[];
+  arrayCells?: VisualArrayCell[];
+  bits?: VisualBitRow[];
+  flowStage?: string;
+  pidState?: {
+    tick: number;
+    setpoint: number;
+    pv: number;
+    p: number;
+    i: number;
+    d: number;
+    output: number;
+  };
+}
+
+export interface ConceptVisual {
+  title: string;
+  mode: VisualMode;
+  codeSnippet: string;
+  frames: AnimationFrame[];
+}
+
 export interface TaskData {
   id: number;
   topicId: number;
   variantIndex: number;
   title: string;
+  textbookRef?: string;
   howItWorks: string;
   tools: string[];
   toolHints: ToolHint[];
@@ -117,7 +177,10 @@ export interface TopicData {
   orderIndex: number;
   phase: 'Core C' | 'Specialization';
   title: string;
+  textbookRef: string;
   howItWorks: string;
+  lessonSummary: string[];
+  visual: ConceptVisual;
   tools: string[];
   cleared: boolean;
   locked: boolean;

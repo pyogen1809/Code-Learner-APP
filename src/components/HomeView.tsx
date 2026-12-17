@@ -79,11 +79,11 @@ export function HomeView({
                   C Systems &amp; Foundations
                 </h2>
                 <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                  Learn C from zero through hands-on drills and code review
+                  Learn C from zero through Kochan &amp; K&amp;R textbook drills, visual traces, and strict code review
                 </p>
               </div>
               <div className="mt-5 border-t border-zinc-800 pt-3 font-mono text-[11px] text-emerald-400">
-                13 Core Topics → Specialization Projects
+                14 Core Chapters (77+ Drills) → 3 Specialization Projects
               </div>
             </button>
 
@@ -154,7 +154,7 @@ export function HomeView({
                     {recentWork.nextAction}
                   </div>
                   <div className="mt-0.5 font-mono text-[10px] text-zinc-500">
-                    Core progress: {recentWork.clearedCoreTopics}/{recentWork.totalCoreTopics || 13} topics cleared · Last updated {recentWork.updatedAt}
+                    Core progress: {recentWork.clearedCoreTopics}/{recentWork.totalCoreTopics || 14} chapters started · Last updated {recentWork.updatedAt}
                   </div>
                 </div>
 

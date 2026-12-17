@@ -230,15 +230,192 @@ export const C_TOOL_GLOSSARY: ToolGlossaryEntry[] = [
     where: 'Safety-critical motor/actuator clamping so NaN never reaches hardware.',
     shortRecall: 'Rejects NaN/Inf before min/max clamping.',
   },
+  {
+    key: 'getchar()',
+    matchRegex: '\\bgetchar\\s*\\(',
+    what: 'Reads the next single byte from stdin (or returns EOF = -1 at end of input).',
+    how: 'Always assign into an `int`: `int c; while ((c = getchar()) != EOF) { ... }`.',
+    where: 'Lexers, filters, character counters, and line-independent stream processing.',
+    shortRecall: 'int c = getchar(); — read byte or EOF (-1).',
+  },
+  {
+    key: 'putchar()',
+    matchRegex: '\\bputchar\\s*\\(',
+    what: 'Writes a single byte/character directly to stdout.',
+    how: 'Pass a `char` or `int`: `putchar(\'\\n\');` or `putchar(c);`.',
+    where: 'Fast stream output without printf format overhead.',
+    shortRecall: 'putchar(c); — prints one character.',
+  },
+  {
+    key: 'EOF',
+    matchRegex: '\\bEOF\\b',
+    what: 'End-Of-File sentinel integer constant (usually -1) defined in <stdio.h>.',
+    how: 'Test `!= EOF` against an `int` returned by `getchar()` or `scanf()`.',
+    where: 'Stopping input loops cleanly when stdin stream closes.',
+    shortRecall: 'Sentinel (-1) signaling end of input stream.',
+  },
+  {
+    key: 'switch',
+    matchRegex: '\\bswitch\\s*\\(',
+    what: 'Multi-way branch jumping directly to a matching integer or char `case` label.',
+    how: 'Write `switch (op) { case \'+\': ...; break; default: ...; }`. Always end cases with `break;`.',
+    where: 'Command parsers, menu dispatchers, and finite state machines.',
+    shortRecall: 'switch (x) { case K: ...; break; default: ...; }',
+  },
+  {
+    key: 'do-while',
+    matchRegex: '\\bdo\\s*\\{',
+    what: 'Post-tested loop that executes its body at least once before checking the condition.',
+    how: 'Write `do { ... } while (cond);` (note the required semicolon after `while`).',
+    where: 'Digit extraction (`0` still has 1 digit) and base conversions.',
+    shortRecall: 'Runs body once first, then repeats while (cond);.',
+  },
+  {
+    key: 'break',
+    matchRegex: '\\bbreak\\s*;',
+    what: 'Immediately exits the innermost enclosing loop or `switch` statement.',
+    how: 'Place `break;` inside an `if` sentinel check or at the end of every `case` branch.',
+    where: 'Stopping early on search hits or terminating sentinel loops.',
+    shortRecall: 'Exits innermost loop or switch immediately.',
+  },
+  {
+    key: 'continue',
+    matchRegex: '\\bcontinue\\s*;',
+    what: 'Skips the remainder of the current loop iteration and jumps to the next check.',
+    how: 'Place `continue;` after filtering invalid or negative samples inside `for`/`while`.',
+    where: 'Skipping outliers/comments early to avoid deeply nested `if` blocks.',
+    shortRecall: 'Jumps directly to the next loop iteration.',
+  },
+  {
+    key: '?:',
+    matchRegex: '\\?[^:]+:',
+    what: 'Ternary conditional expression choosing one of two values inline.',
+    how: 'Write `(cond) ? valIfTrue : valIfFalse` with parentheses for clarity.',
+    where: 'Concise clamping, sign flips, and macro definitions.',
+    shortRecall: '(cond ? a : b) — inline conditional expression.',
+  },
+  {
+    key: '<stdbool.h>',
+    matchRegex: '#include\\s*<stdbool\\.h>',
+    what: 'Defines clean `bool`, `true`, and `false` aliases for `_Bool`.',
+    how: 'Add `#include <stdbool.h>` to declare `bool isPrime = true;`.',
+    where: 'Readable state flags and boolean predicates in modern C.',
+    shortRecall: 'Provides bool, true, false.',
+  },
+  {
+    key: 'fgets()',
+    matchRegex: '\\bfgets\\s*\\(',
+    what: 'Safely reads up to `cap - 1` characters of a line from a stream into a buffer.',
+    how: 'Call `if (fgets(buf, sizeof buf, stdin)) { ... }` and strip any trailing `\\n`.',
+    where: 'Line-by-line input where buffer overflow must be impossible.',
+    shortRecall: 'fgets(buf, sizeof buf, stdin) — safe bounded line read.',
+  },
+  {
+    key: '->',
+    matchRegex: '->',
+    what: 'Structure member dereference operator through a pointer (`p->field` == `(*p).field`).',
+    how: 'Use `.` on a struct value (`pt.x`) and `->` on a struct pointer (`ptr->x`).',
+    where: 'Linked lists, trees, OOP-style struct methods (`PID *p`), and iterators.',
+    shortRecall: 'ptr->member accesses a field through a struct pointer.',
+  },
+  {
+    key: 'enum',
+    matchRegex: '\\benum\\b',
+    what: 'Defines named integer constants grouped under a semantic type.',
+    how: 'Write `typedef enum { IDLE, RUN, ERR } State;` to replace magic numbers.',
+    where: 'State machines, tagged unions, month/day labels, and error codes.',
+    shortRecall: 'Named integer constants replacing magic numbers.',
+  },
+  {
+    key: 'union',
+    matchRegex: '\\bunion\\b',
+    what: 'Overlapping memory layout where multiple fields share byte offset 0.',
+    how: 'Always pair with a `kind` enum tag so you only read whichever member was last written.',
+    where: 'Memory-constrained variants, protocol packets, and type punning.',
+    shortRecall: 'Shared storage overlay; pair with an enum tag.',
+  },
+  {
+    key: 'uint32_t',
+    matchRegex: '\\buint32_t\\b',
+    what: 'Exact-width unsigned 32-bit integer from `<stdint.h>`.',
+    how: 'Include `<stdint.h>` and use `uint32_t` for registers, masks, and bit shifts.',
+    where: 'Hardware registers, checksums, bitmasks, and portable protocols.',
+    shortRecall: 'Unsigned exact 32-bit integer (<stdint.h>).',
+  },
+  {
+    key: 'bit-field',
+    matchRegex: ':\\s*\\d+\\s*;',
+    what: 'Packs sub-word integer flags into explicit bit widths inside a `struct`.',
+    how: 'Always declare fields `unsigned int flag : 1;` (never plain `int`).',
+    where: 'Embedded status words and packed protocol headers.',
+    shortRecall: 'unsigned int f : width; — packs bits inside struct.',
+  },
+  {
+    key: '#define',
+    matchRegex: '#define\\s+[A-Za-z_]',
+    what: 'Preprocessor directive defining symbolic constants or inline text macros.',
+    how: 'Wrap every macro parameter AND whole body in parentheses: `#define ABS(x) (((x) < 0) ? -(x) : (x))`.',
+    where: 'Compile-time constants, header guards, and generic type-independent macros.',
+    shortRecall: '#define NAME val — textual macro (parenthesize args & body!).',
+  },
+  {
+    key: 'realloc()',
+    matchRegex: '\\brealloc\\s*\\(',
+    what: 'Resizes an existing `malloc`/`calloc` heap allocation preserving old bytes.',
+    how: 'Save into a temp pointer FIRST: `tmp = realloc(p, newSize); if (tmp) p = tmp;`.',
+    where: 'Growing dynamic arrays cleanly when total input size is unknown.',
+    shortRecall: 'Assign to temp pointer first so OOM does not leak p.',
+  },
+  {
+    key: 'calloc()',
+    matchRegex: '\\bcalloc\\s*\\(',
+    what: 'Allocates `n * size` heap bytes and initializes every byte to zero.',
+    how: 'Call `int *a = calloc((size_t)n, sizeof *a);` and check `!a` before use.',
+    where: 'Arrays, structs, and hash tables that must start zeroed.',
+    shortRecall: 'calloc(n, size) — zero-initialized malloc.',
+  },
+  {
+    key: 'qsort()',
+    matchRegex: '\\bqsort\\s*\\(',
+    what: 'Standard C library sort taking base pointer, count, element size, and comparator.',
+    how: 'Inside comparator: `int a = *(const int *)pa, b = *(const int *)pb; return (a > b) - (a < b);`.',
+    where: 'Sorting arbitrary arrays/structs without rewriting sort loops.',
+    shortRecall: 'qsort(arr, n, sizeof arr[0], cmp); use (a>b)-(a<b).',
+  },
+  {
+    key: 'bsearch()',
+    matchRegex: '\\bbsearch\\s*\\(',
+    what: 'Standard O(log N) binary search over an array already sorted by the same comparator.',
+    how: 'Returns `void *` to matching element, or `NULL` if missing.',
+    where: 'Fast lookups inside static or qsort-ordered tables.',
+    shortRecall: 'bsearch(&key, arr, n, elemSize, cmp) -> ptr or NULL.',
+  },
+  {
+    key: 'strtol()',
+    matchRegex: '\\bstrtol\\s*\\(',
+    what: 'Strict string-to-integer parser with end-pointer validation and overflow detection.',
+    how: 'Set `errno = 0`, pass `&end` (`base = 0` auto-detects hex/dec), verify `*end == \'\\0\'` & `errno != ERANGE`.',
+    where: 'Production CLI/config parsing instead of unsafe `atoi()`.',
+    shortRecall: 'strtol(s, &end, 0) — checks invalid chars & ERANGE.',
+  },
+  {
+    key: 'sscanf()',
+    matchRegex: '\\bsscanf\\s*\\(',
+    what: 'Parses formatted values out of an existing in-memory string (usually from `fgets`).',
+    how: 'Verify returned item count: `if (sscanf(line, "K:%d", &v) == 1)`.',
+    where: 'Fault-tolerant line parsing without desyncing stdin on bad lines.',
+    shortRecall: 'sscanf(buf, fmt, &vars...) — parse buffered string.',
+  },
 ];
 
 export function findGlossaryEntry(toolLabel: string): ToolGlossaryEntry | undefined {
   const lower = toolLabel.toLowerCase();
-  return C_TOOL_GLOSSARY.find(
-    (entry) =>
-      entry.key.toLowerCase() === lower ||
-      lower.includes(entry.key.toLowerCase().replace(/\([^)]*\)/g, '').replace(/\{.*\}/g, '').trim())
-  );
+  return C_TOOL_GLOSSARY.find((entry) => {
+    const k = entry.key.toLowerCase();
+    if (k === lower) return true;
+    const stripped = k.replace(/\([^)]*\)/g, '').replace(/\{.*\}/g, '').trim();
+    return stripped.length >= 2 && lower.includes(stripped);
+  });
 }
 
 export function extractMasteredKeysFromCode(code: string): string[] {

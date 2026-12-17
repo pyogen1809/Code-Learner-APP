@@ -44,82 +44,11 @@ function deterministicPracticeChallenge(
       };
 
     case 2: {
-      if (v === 2) {
-        return {
-          title: `Two-Line Print (Drill #${v})`,
-          howItWorks,
-          tools,
-          recommendedTools: [],
-          taskPrompt: 'Print `Line 1` on line 1 and `Line 2` on line 2 using \\n.',
-          checkpoints: ['Print "Line 1\\n"', 'Print "Line 2\\n"', 'Verify two exact lines'],
-          hints: {
-            toolHint: 'Use `printf("Line 1\\nLine 2\\n");`.',
-            shapeHint: 'Call `printf` once or twice with `\\n` after each line.',
-            partialSkeleton: `#include <stdio.h>\n\nint main(void) {\n    printf("Line 1\\n");\n    printf("___\\n");\n    return 0;\n}`,
-          },
-          workedExample: null,
-          expectedOutputPreview: 'Line 1\nLine 2',
-          starterCode,
-          testCases: [{ stdin: '', expectedStdout: 'Line 1\nLine 2\n', description: 'Two lines using \\n' }],
-          workingSolution: `#include <stdio.h>\n\nint main(void) {\n    printf("Line 1\\n");\n    printf("Line 2\\n");\n    return 0;\n}`,
-          optimalSolution: `#include <stdio.h>\n\nint main(void) {\n    printf("Line 1\\nLine 2\\n");\n    return 0;\n}`,
-          optimalRationale: 'Combining static literal lines into one printf avoids extra I/O calls.',
-        };
-      }
-      const tag = `BOOT_${v}`;
-      return {
-        title: `Status Banner (Drill #${v})`,
-        howItWorks,
-        tools,
-        recommendedTools: [],
-        taskPrompt: `Print \`[${tag}]\` on line 1 and \`Ready\` on line 2.`,
-        checkpoints: [`Print [${tag}]\\n`, 'Print Ready\\n', 'Return 0 cleanly'],
-        hints: {
-          toolHint: 'Use `printf` with `\\n` between lines.',
-          shapeHint: `Format \`"[${tag}]\\nReady\\n"\` inside \`printf\`.`,
-          partialSkeleton: `#include <stdio.h>\n\nint main(void) {\n    printf("[${tag}]\\n___\\n");\n    return 0;\n}`,
-        },
-        workedExample: null,
-        expectedOutputPreview: `[${tag}]\nReady`,
-        starterCode,
-        testCases: [{ stdin: '', expectedStdout: `[${tag}]\nReady\n`, description: `Prints ${tag} and Ready` }],
-        workingSolution: `#include <stdio.h>\n\nint main(void) {\n    printf("[${tag}]\\nReady\\n");\n    return 0;\n}`,
-        optimalSolution: `#include <stdio.h>\n\nint main(void) {\n    printf("[${tag}]\\nReady\\n");\n    return 0;\n}`,
-        optimalRationale: 'Single printf call with explicit \\n line breaks.',
-      };
-    }
-
-    case 3: {
-      const a = 6 + v * 2;
-      const b = 3 + v;
-      return {
-        title: `Whole-Number Math (Drill #${v})`,
-        howItWorks,
-        tools,
-        recommendedTools: [],
-        taskPrompt: `Create \`int a = ${a};\` and \`int b = ${b};\`, and print \`diff=${a - b} prod=${a * b}\`.`,
-        checkpoints: [`Declare a=${a}, b=${b}`, 'Compute a-b and a*b', 'Print with %d'],
-        hints: {
-          toolHint: 'Use `int` and two `%d` placeholders in `printf`.',
-          shapeHint: 'Pass `a - b` and `a * b` as the 2 arguments to `printf("diff=%d prod=%d\\n", ...)`.',
-          partialSkeleton: `const int a = ${a}, b = ${b};\nprintf("diff=%d prod=%d\\n", ___, ___);`,
-        },
-        workedExample: null,
-        expectedOutputPreview: `diff=${a - b} prod=${a * b}`,
-        starterCode,
-        testCases: [{ stdin: '', expectedStdout: `diff=${a - b} prod=${a * b}\n`, description: 'Exact diff and prod' }],
-        workingSolution: `#include <stdio.h>\n\nint main(void) {\n    int a = ${a};\n    int b = ${b};\n    printf("diff=%d prod=%d\\n", a - b, a * b);\n    return 0;\n}`,
-        optimalSolution: `#include <stdio.h>\n\nint main(void) {\n    const int a = ${a};\n    const int b = ${b};\n    printf("diff=%d prod=%d\\n", a - b, a * b);\n    return 0;\n}`,
-        optimalRationale: 'Marking fixed values `const` prevents accidental modification.',
-      };
-    }
-
-    case 4: {
       const a = 11 + v * 3;
       const b = 4;
       const q = (a / b).toFixed(2);
       return {
-        title: `Decimal Ratio (Drill #${v})`,
+        title: `Decimal Ratio & Casting (Drill #${v})`,
         howItWorks,
         tools,
         recommendedTools: [],
@@ -140,10 +69,10 @@ function deterministicPracticeChallenge(
       };
     }
 
-    case 5: {
+    case 3: {
       const add = 10 + v;
       return {
-        title: `Read Two Numbers (Drill #${v})`,
+        title: `Guarded scanf Sum (Drill #${v})`,
         howItWorks,
         tools,
         recommendedTools: [],
@@ -167,7 +96,32 @@ function deterministicPracticeChallenge(
       };
     }
 
-    case 6: {
+    case 4:
+      return {
+        title: `Even Numbers Sum (Drill #${v})`,
+        howItWorks,
+        tools,
+        recommendedTools: [],
+        taskPrompt: 'Read `n` (`>= 1`) and print the sum of even numbers from `2` up to `n`.',
+        checkpoints: ['Validate n >= 1', 'Loop i = 2; i <= n; i += 2', 'Print sum (%lld)'],
+        hints: {
+          toolHint: 'Use `for (int i = 2; i <= n; i += 2)` and `long long sum = 0;`.',
+          shapeHint: 'Read `n`, step by `2` starting at `2` up to `n`, add to `sum`, print `%lld\\n`.',
+          partialSkeleton: `long long sum = 0;\nfor (int i = 2; i <= n; i += 2) ___;\nprintf("%lld\\n", sum);`,
+        },
+        workedExample: null,
+        expectedOutputPreview: 'Input: 6 -> 12',
+        starterCode,
+        testCases: [
+          { stdin: '6', expectedStdout: '12\n', description: '2 + 4 + 6 = 12' },
+          { stdin: '1', expectedStdout: '0\n', description: 'No even numbers <= 1' },
+        ],
+        workingSolution: `#include <stdio.h>\n\nint main(void) {\n    int n = 0;\n    if (scanf("%d", &n) != 1 || n < 1) return 1;\n    long long sum = 0;\n    for (int i = 2; i <= n; i += 2) sum += i;\n    printf("%lld\\n", sum);\n    return 0;\n}`,
+        optimalSolution: `#include <stdio.h>\n\nint main(void) {\n    int n = 0;\n    if (scanf("%d", &n) != 1 || n < 1) return 1;\n    long long sum = 0;\n    for (int i = 2; i <= n; i += 2) sum += i;\n    printf("%lld\\n", sum);\n    return 0;\n}`,
+        optimalRationale: 'Stepping by `i += 2` halves loop iterations.',
+      };
+
+    case 5: {
       const lo = 10 + (v % 4) * 5;
       const hi = lo + 30;
       return {
@@ -196,32 +150,7 @@ function deterministicPracticeChallenge(
       };
     }
 
-    case 7:
-      return {
-        title: `Even Numbers Sum (Drill #${v})`,
-        howItWorks,
-        tools,
-        recommendedTools: [],
-        taskPrompt: 'Read `n` (`>= 1`) and print the sum of even numbers from `2` up to `n`.',
-        checkpoints: ['Validate n >= 1', 'Loop i = 2; i <= n; i += 2', 'Print sum (%lld)'],
-        hints: {
-          toolHint: 'Use `for (int i = 2; i <= n; i += 2)` and `long long sum = 0;`.',
-          shapeHint: 'Read `n`, step by `2` starting at `2` up to `n`, add to `sum`, print `%lld\\n`.',
-          partialSkeleton: `long long sum = 0;\nfor (int i = 2; i <= n; i += 2) ___;\nprintf("%lld\\n", sum);`,
-        },
-        workedExample: null,
-        expectedOutputPreview: 'Input: 6 -> 12',
-        starterCode,
-        testCases: [
-          { stdin: '6', expectedStdout: '12\n', description: '2 + 4 + 6 = 12' },
-          { stdin: '1', expectedStdout: '0\n', description: 'No even numbers <= 1' },
-        ],
-        workingSolution: `#include <stdio.h>\n\nint main(void) {\n    int n = 0;\n    if (scanf("%d", &n) != 1 || n < 1) return 1;\n    long long sum = 0;\n    for (int i = 2; i <= n; i += 2) sum += i;\n    printf("%lld\\n", sum);\n    return 0;\n}`,
-        optimalSolution: `#include <stdio.h>\n\nint main(void) {\n    int n = 0;\n    if (scanf("%d", &n) != 1 || n < 1) return 1;\n    long long sum = 0;\n    for (int i = 2; i <= n; i += 2) sum += i;\n    printf("%lld\\n", sum);\n    return 0;\n}`,
-        optimalRationale: 'Stepping by `i += 2` halves loop iterations.',
-      };
-
-    case 8: {
+    case 6: {
       const thresh = 5 + v * 2;
       return {
         title: `Count Above ${thresh} (Drill #${v})`,
@@ -247,6 +176,56 @@ function deterministicPracticeChallenge(
         optimalRationale: 'Strict bounds checking and single-pass counting.',
       };
     }
+
+    case 7:
+      return {
+        title: `Absolute Difference Function (Drill #${v})`,
+        howItWorks,
+        tools,
+        recommendedTools: [],
+        taskPrompt: 'Write `static int abs_diff(int a, int b)` returning `|a - b|`, read `a b`, print result.',
+        checkpoints: ['Write abs_diff(a, b)', 'Read a and b', 'Print abs_diff(a, b)'],
+        hints: {
+          toolHint: 'Use `static int abs_diff(int a, int b)` with `(a >= b) ? (a - b) : (b - a)`.',
+          shapeHint: 'Define `abs_diff` above `main`, read `a` and `b`, print `abs_diff(a, b)`.',
+          partialSkeleton: `static int abs_diff(int a, int b) {\n    return (a >= b) ? ___ : ___;\n}`,
+        },
+        workedExample: null,
+        expectedOutputPreview: 'Input: 4 11 -> 7',
+        starterCode,
+        testCases: [
+          { stdin: '4 11', expectedStdout: '7\n', description: 'a < b' },
+          { stdin: '15 -3', expectedStdout: '18\n', description: 'Positive minus negative' },
+        ],
+        workingSolution: `#include <stdio.h>\n\nstatic int abs_diff(int a, int b) {\n    return (a >= b) ? (a - b) : (b - a);\n}\n\nint main(void) {\n    int a = 0, b = 0;\n    if (scanf("%d %d", &a, &b) != 2) return 1;\n    printf("%d\\n", abs_diff(a, b));\n    return 0;\n}`,
+        optimalSolution: `#include <stdio.h>\n\nstatic int abs_diff(int a, int b) {\n    return (a >= b) ? (a - b) : (b - a);\n}\n\nint main(void) {\n    int a = 0, b = 0;\n    if (scanf("%d %d", &a, &b) != 2) return 1;\n    printf("%d\\n", abs_diff(a, b));\n    return 0;\n}`,
+        optimalRationale: 'Self-contained static helper.',
+      };
+
+    case 8:
+      return {
+        title: `Rectangle Struct (Drill #${v})`,
+        howItWorks,
+        tools,
+        recommendedTools: [],
+        taskPrompt: 'Define `Rect { int w; int h; }`, read `w h` (`> 0`), print `area=<w*h> perim=<2*(w+h)>`.',
+        checkpoints: ['Define typedef struct Rect', 'Validate w > 0 && h > 0', 'Print area and perim'],
+        hints: {
+          toolHint: 'Use `const Rect *r` helpers accessing `r->w` and `r->h`.',
+          shapeHint: 'Read `r.w` and `r.h`, reject `<= 0`, print `w*h` and `2*(w+h)`.',
+          partialSkeleton: `typedef struct { int w; int h; } Rect;\nstatic int rect_area(const Rect *r) { return r->w * r->h; }`,
+        },
+        workedExample: null,
+        expectedOutputPreview: 'Input: 5 3 -> area=15 perim=16',
+        starterCode,
+        testCases: [
+          { stdin: '5 3', expectedStdout: 'area=15 perim=16\n', description: '5x3 rectangle' },
+          { stdin: '10 10', expectedStdout: 'area=100 perim=40\n', description: '10x10 square' },
+        ],
+        workingSolution: `#include <stdio.h>\n\ntypedef struct {\n    int w;\n    int h;\n} Rect;\n\nstatic int rect_area(const Rect *r) { return r->w * r->h; }\nstatic int rect_perim(const Rect *r) { return 2 * (r->w + r->h); }\n\nint main(void) {\n    Rect r = {0};\n    if (scanf("%d %d", &r.w, &r.h) != 2 || r.w <= 0 || r.h <= 0) return 1;\n    printf("area=%d perim=%d\\n", rect_area(&r), rect_perim(&r));\n    return 0;\n}`,
+        optimalSolution: `#include <stdio.h>\n\ntypedef struct {\n    int w;\n    int h;\n} Rect;\n\nstatic int rect_area(const Rect *r) { return r->w * r->h; }\nstatic int rect_perim(const Rect *r) { return 2 * (r->w + r->h); }\n\nint main(void) {\n    Rect r = {0};\n    if (scanf("%d %d", &r.w, &r.h) != 2 || r.w <= 0 || r.h <= 0) return 1;\n    printf("area=%d perim=%d\\n", rect_area(&r), rect_perim(&r));\n    return 0;\n}`,
+        optimalRationale: 'Const-pointer helpers keep struct reads zero-copy.',
+      };
 
     case 9: {
       const targetChar = ['a', 'e', 'o', 's'][v % 4];
@@ -275,32 +254,7 @@ function deterministicPracticeChallenge(
       };
     }
 
-    case 10:
-      return {
-        title: `Absolute Difference Function (Drill #${v})`,
-        howItWorks,
-        tools,
-        recommendedTools: [],
-        taskPrompt: 'Write `static int abs_diff(int a, int b)` returning `|a - b|`, read `a b`, print result.',
-        checkpoints: ['Write abs_diff(a, b)', 'Read a and b', 'Print abs_diff(a, b)'],
-        hints: {
-          toolHint: 'Use `static int abs_diff(int a, int b)` with `(a >= b) ? (a - b) : (b - a)`.',
-          shapeHint: 'Define `abs_diff` above `main`, read `a` and `b`, print `abs_diff(a, b)`.',
-          partialSkeleton: `static int abs_diff(int a, int b) {\n    return (a >= b) ? ___ : ___;\n}`,
-        },
-        workedExample: null,
-        expectedOutputPreview: 'Input: 4 11 -> 7',
-        starterCode,
-        testCases: [
-          { stdin: '4 11', expectedStdout: '7\n', description: 'a < b' },
-          { stdin: '15 -3', expectedStdout: '18\n', description: 'Positive minus negative' },
-        ],
-        workingSolution: `#include <stdio.h>\n\nstatic int abs_diff(int a, int b) {\n    return (a >= b) ? (a - b) : (b - a);\n}\n\nint main(void) {\n    int a = 0, b = 0;\n    if (scanf("%d %d", &a, &b) != 2) return 1;\n    printf("%d\\n", abs_diff(a, b));\n    return 0;\n}`,
-        optimalSolution: `#include <stdio.h>\n\nstatic int abs_diff(int a, int b) {\n    return (a >= b) ? (a - b) : (b - a);\n}\n\nint main(void) {\n    int a = 0, b = 0;\n    if (scanf("%d %d", &a, &b) != 2) return 1;\n    printf("%d\\n", abs_diff(a, b));\n    return 0;\n}`,
-        optimalRationale: 'Self-contained static helper.',
-      };
-
-    case 11: {
+    case 10: {
       const mult = 2 + (v % 4);
       return {
         title: `Pointer Scale In-Place (Drill #${v})`,
@@ -327,30 +281,55 @@ function deterministicPracticeChallenge(
       };
     }
 
-    case 12:
+    case 11: {
+      const bit = v % 8;
       return {
-        title: `Rectangle Struct (Drill #${v})`,
+        title: `Mask Parity Bit ${bit} (Drill #${v})`,
         howItWorks,
         tools,
         recommendedTools: [],
-        taskPrompt: 'Define `Rect { int w; int h; }`, read `w h` (`> 0`), print `area=<w*h> perim=<2*(w+h)>`.',
-        checkpoints: ['Define typedef struct Rect', 'Validate w > 0 && h > 0', 'Print area and perim'],
+        taskPrompt: `Read unsigned hex \`x\` (\`%x\`), toggle bit \`${bit}\` with \`^=\`, and print \`0x%02x\`.`,
+        checkpoints: ['Include <stdint.h>', `Apply 1u << ${bit}`, 'Print 0x%02x'],
         hints: {
-          toolHint: 'Use `const Rect *r` helpers accessing `r->w` and `r->h`.',
-          shapeHint: 'Read `r.w` and `r.h`, reject `<= 0`, print `w*h` and `2*(w+h)`.',
-          partialSkeleton: `typedef struct { int w; int h; } Rect;\nstatic int rect_area(const Rect *r) { return r->w * r->h; }`,
+          toolHint: `Toggle bit with \`x ^= (1u << ${bit});\`.`,
+          shapeHint: 'Use `uint32_t x = 0;` and `scanf("%x", &x)`.',
+          partialSkeleton: `x ^= (1u << ${bit});\nprintf("0x%02x\\n", x & 0xFFu);`,
         },
         workedExample: null,
-        expectedOutputPreview: 'Input: 5 3 -> area=15 perim=16',
+        expectedOutputPreview: `0x${(1 << bit).toString(16).padStart(2, '0')} (for 0x00)`,
         starterCode,
         testCases: [
-          { stdin: '5 3', expectedStdout: 'area=15 perim=16\n', description: '5x3 rectangle' },
-          { stdin: '10 10', expectedStdout: 'area=100 perim=40\n', description: '10x10 square' },
+          { stdin: '0x00\n', expectedStdout: `0x${(1 << bit).toString(16).padStart(2, '0')}\n`, description: `Sets bit ${bit} from 0` },
         ],
-        workingSolution: `#include <stdio.h>\n\ntypedef struct {\n    int w;\n    int h;\n} Rect;\n\nstatic int rect_area(const Rect *r) { return r->w * r->h; }\nstatic int rect_perim(const Rect *r) { return 2 * (r->w + r->h); }\n\nint main(void) {\n    Rect r = {0};\n    if (scanf("%d %d", &r.w, &r.h) != 2 || r.w <= 0 || r.h <= 0) return 1;\n    printf("area=%d perim=%d\\n", rect_area(&r), rect_perim(&r));\n    return 0;\n}`,
-        optimalSolution: `#include <stdio.h>\n\ntypedef struct {\n    int w;\n    int h;\n} Rect;\n\nstatic int rect_area(const Rect *r) { return r->w * r->h; }\nstatic int rect_perim(const Rect *r) { return 2 * (r->w + r->h); }\n\nint main(void) {\n    Rect r = {0};\n    if (scanf("%d %d", &r.w, &r.h) != 2 || r.w <= 0 || r.h <= 0) return 1;\n    printf("area=%d perim=%d\\n", rect_area(&r), rect_perim(&r));\n    return 0;\n}`,
-        optimalRationale: 'Const-pointer helpers keep struct reads zero-copy.',
+        workingSolution: `#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t x = 0;\n    if (scanf("%x", &x) != 1) return 1;\n    x ^= (1u << ${bit});\n    printf("0x%02x\\n", x & 0xFFu);\n    return 0;\n}`,
+        optimalSolution: `#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t x = 0;\n    if (scanf("%x", &x) != 1) return 1;\n    x ^= (1u << ${bit}u);\n    printf("0x%02x\\n", x & 0xFFu);\n    return 0;\n}`,
+        optimalRationale: 'Unsigned bit shift and mask prevents sign-bit UB.',
       };
+    }
+
+    case 12: {
+      const k = 2 + (v % 4);
+      return {
+        title: `Macro Clamp Scale x${k} (Drill #${v})`,
+        howItWorks,
+        tools,
+        recommendedTools: [],
+        taskPrompt: `Define parenthesis-safe \`#define SCALE_ADD(x, c) (((x) * ${k}) + (c))\`, read \`x c\`, print result.`,
+        checkpoints: ['Parenthesize args and outer body', 'Evaluate x+1 inside macro', 'Print %d'],
+        hints: {
+          toolHint: 'Wrap every arg and full replacement in parentheses.',
+          shapeHint: `Evaluate \`SCALE_ADD(x, c)\`.`,
+          partialSkeleton: `#define SCALE_ADD(x, c) (((x) * ${k}) + (c))`,
+        },
+        workedExample: null,
+        expectedOutputPreview: `${5 * k + 3}  (for 5 3)`,
+        starterCode,
+        testCases: [{ stdin: '5 3\n', expectedStdout: `${5 * k + 3}\n`, description: 'Evaluates macro expression cleanly' }],
+        workingSolution: `#include <stdio.h>\n#define SCALE_ADD(x, c) (((x) * ${k}) + (c))\nint main(void) {\n    int x = 0, c = 0;\n    if (scanf("%d %d", &x, &c) != 2) return 1;\n    printf("%d\\n", SCALE_ADD(x, c));\n    return 0;\n}`,
+        optimalSolution: `#include <stdio.h>\n#define SCALE_ADD(x, c) (((x) * ${k}) + (c))\nint main(void) {\n    int x = 0, c = 0;\n    if (scanf("%d %d", &x, &c) != 2) return 1;\n    printf("%d\\n", SCALE_ADD(x, c));\n    return 0;\n}`,
+        optimalRationale: 'Fully parenthesized macro prevents precedence collisions.',
+      };
+    }
 
     case 13:
       return {
@@ -375,6 +354,28 @@ function deterministicPracticeChallenge(
         workingSolution: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n = 0;\n    if (scanf("%d", &n) != 1 || n <= 0) return 1;\n    int *arr = malloc((size_t)n * sizeof(*arr));\n    if (!arr) return 1;\n    for (int i = 0; i < n; i++) {\n        if (scanf("%d", &arr[i]) != 1) { free(arr); return 1; }\n    }\n    int best = arr[0];\n    for (int i = 1; i < n; i++) if (arr[i] > best) best = arr[i];\n    printf("%d\\n", best);\n    free(arr);\n    return 0;\n}`,
         optimalSolution: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n = 0;\n    if (scanf("%d", &n) != 1 || n <= 0) return 1;\n    int *arr = malloc((size_t)n * sizeof(*arr));\n    if (!arr) return 1;\n    for (int i = 0; i < n; i++) {\n        if (scanf("%d", &arr[i]) != 1) { free(arr); return 1; }\n    }\n    int best = arr[0];\n    for (int i = 1; i < n; i++) if (arr[i] > best) best = arr[i];\n    printf("%d\\n", best);\n    free(arr);\n    return 0;\n}`,
         optimalRationale: 'Handles negative maxima and frees memory on every return path.',
+      };
+
+    case 14:
+      return {
+        title: `Descending qsort() Comparator (Drill #${v})`,
+        howItWorks,
+        tools,
+        recommendedTools: [],
+        taskPrompt: 'Read `n` then `n` ints, sort them DESCENDING with standard `qsort`, and print space-separated.',
+        checkpoints: ['Use overflow-safe (b > a) - (b < a)', 'Sort in place via qsort', 'Print space-separated ints'],
+        hints: {
+          toolHint: 'In comparator: `return (b > a) - (b < a);`.',
+          shapeHint: 'Include `<stdlib.h>` for `qsort`.',
+          partialSkeleton: `static int cmpDesc(const void *pa, const void *pb) { ... }`,
+        },
+        workedExample: null,
+        expectedOutputPreview: '9 5 2 -1  (for 4 / -1 9 2 5)',
+        starterCode,
+        testCases: [{ stdin: '4 -1 9 2 5\n', expectedStdout: '9 5 2 -1\n', description: 'Descending qsort order' }],
+        workingSolution: `#include <stdio.h>\n#include <stdlib.h>\nstatic int cmpDesc(const void *pa, const void *pb) {\n    const int a = *(const int *)pa, b = *(const int *)pb;\n    return (b > a) - (b < a);\n}\nint main(void) {\n    int n = 0, a[128];\n    if (scanf("%d", &n) != 1 || n < 0 || n > 128) return 1;\n    for (int i = 0; i < n; ++i) if (scanf("%d", &a[i]) != 1) return 1;\n    qsort(a, (size_t)n, sizeof a[0], cmpDesc);\n    for (int i = 0; i < n; ++i) printf("%s%d", i ? " " : "", a[i]);\n    putchar('\\n');\n    return 0;\n}`,
+        optimalSolution: `#include <stdio.h>\n#include <stdlib.h>\nstatic int cmpDesc(const void *pa, const void *pb) {\n    const int a = *(const int *)pa, b = *(const int *)pb;\n    return (b > a) - (b < a);\n}\nint main(void) {\n    int n = 0, a[128];\n    if (scanf("%d", &n) != 1 || n < 0 || n > 128) return 1;\n    for (int i = 0; i < n; ++i) if (scanf("%d", &a[i]) != 1) return 1;\n    qsort(a, (size_t)n, sizeof a[0], cmpDesc);\n    for (int i = 0; i < n; ++i) printf("%s%d", i ? " " : "", a[i]);\n    putchar('\\n');\n    return 0;\n}`,
+        optimalRationale: 'Three-way comparison avoids signed overflow while keeping qsort O(N log N).',
       };
 
     default: {

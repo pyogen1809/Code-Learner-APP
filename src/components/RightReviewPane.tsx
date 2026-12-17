@@ -8,9 +8,12 @@ interface RightReviewPaneProps {
   task: TaskData;
   userCode: string;
   selectedCode: string;
+  hasNextDrill: boolean;
+  nextDrillLabel: string;
   hasNextTopic: boolean;
   nextTopicLocked: boolean;
   practicing: boolean;
+  onNextDrill: () => void;
   onPracticeAnother: () => void;
   onNextTopic: () => void;
   onClearForRewrite: () => void;
@@ -21,9 +24,12 @@ export function RightReviewPane({
   task,
   userCode,
   selectedCode,
+  hasNextDrill,
+  nextDrillLabel,
   hasNextTopic,
   nextTopicLocked,
   practicing,
+  onNextDrill,
   onPracticeAnother,
   onNextTopic,
   onClearForRewrite,
@@ -236,26 +242,37 @@ export function RightReviewPane({
             )}
 
             <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={onPracticeAnother}
-                disabled={practicing}
-                className="flex items-center justify-center gap-1.5 rounded border border-zinc-700 bg-[#141820] px-2.5 py-2 text-xs font-medium text-zinc-100 hover:bg-zinc-800 disabled:opacity-50"
-              >
-                {practicing ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <RefreshCw className="h-3.5 w-3.5" />
-                )}
-                <span>Practice Another</span>
-              </button>
+              {hasNextDrill ? (
+                <button
+                  type="button"
+                  onClick={onNextDrill}
+                  className="flex items-center justify-center gap-1.5 rounded border border-sky-500/40 bg-sky-500/15 px-2.5 py-2 text-xs font-medium text-sky-100 hover:bg-sky-500/25"
+                >
+                  <span>{nextDrillLabel}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onPracticeAnother}
+                  disabled={practicing}
+                  className="flex items-center justify-center gap-1.5 rounded border border-zinc-700 bg-[#141820] px-2.5 py-2 text-xs font-medium text-zinc-100 hover:bg-zinc-800 disabled:opacity-50"
+                >
+                  {practicing ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <RefreshCw className="h-3.5 w-3.5" />
+                  )}
+                  <span>Practice Another</span>
+                </button>
+              )}
 
               {hasNextTopic ? (
                 <button
                   type="button"
                   onClick={onNextTopic}
                   disabled={nextTopicLocked}
-                  title={nextTopicLocked ? 'Clear all 10 Core C topics first' : undefined}
+                  title={nextTopicLocked ? 'Clear all 14 Core C chapters first' : undefined}
                   className="flex items-center justify-center gap-1.5 rounded bg-emerald-600 px-2.5 py-2 text-xs font-medium text-white hover:bg-emerald-500 disabled:bg-zinc-800 disabled:text-zinc-500"
                 >
                   <span>Next Topic</span>

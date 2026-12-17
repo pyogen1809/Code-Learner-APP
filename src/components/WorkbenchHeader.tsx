@@ -90,17 +90,16 @@ export function WorkbenchHeader({
             aria-label="Select practice drill"
             value={activeTaskIndex}
             onChange={(e) => onSelectDrill(Number(e.target.value))}
-            className="rounded border border-zinc-800 bg-[#0b0d11] px-2 py-1 font-mono text-[11px] text-zinc-300 outline-none focus:border-zinc-600"
+            className="max-w-[230px] rounded border border-zinc-800 bg-[#0b0d11] px-2 py-1 font-mono text-[11px] text-zinc-300 outline-none focus:border-zinc-600"
           >
-            {activeTopic.tasks.map((tk, idx) => (
-              <option key={tk.id} value={idx}>
-                Drill #{tk.variantIndex} (
-                {tk.progress.status === 'PASS_OPTIMAL' || tk.progress.status === 'PASS_SUBOPTIMAL'
-                  ? 'done'
-                  : 'active'}
-                )
-              </option>
-            ))}
+            {activeTopic.tasks.map((tk, idx) => {
+              const done = tk.progress.status === 'PASS_OPTIMAL' || tk.progress.status === 'PASS_SUBOPTIMAL';
+              return (
+                <option key={tk.id} value={idx}>
+                  {done ? '[✓]' : '[ ]'} #{tk.variantIndex}/{activeTopic.tasks.length}: {tk.title}
+                </option>
+              );
+            })}
           </select>
         )}
 

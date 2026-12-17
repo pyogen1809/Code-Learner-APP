@@ -1,7 +1,8 @@
-import { ChevronDown, ChevronRight, HelpCircle, Loader2, Play } from 'lucide-react';
+import { ChevronDown, ChevronRight, HelpCircle, Loader2, Play, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { RunResult, TaskData, TopicData } from '../types';
+import { ConceptAnimator } from './ConceptAnimator';
 
 interface LeftSpecPaneProps {
   topic: TopicData;
@@ -10,6 +11,7 @@ interface LeftSpecPaneProps {
 }
 
 export function LeftSpecPane({ topic, task, onRevealHint }: LeftSpecPaneProps) {
+  const [paneTab, setPaneTab] = useState<'brief' | 'lesson'>('brief');
   const [showTools, setShowTools] = useState(false);
   const [showHowItWorks, setShowHowItWorks] = useState(false);
   const [showExample, setShowExample] = useState(false);
@@ -26,6 +28,10 @@ export function LeftSpecPane({ topic, task, onRevealHint }: LeftSpecPaneProps) {
     setPrediction('');
     setExampleRun(null);
   }, [task.id]);
+
+  useEffect(() => {
+    setPaneTab('brief');
+  }, [topic.id]);
 
   const hints = task.toolHints?.length
     ? task.toolHints
@@ -58,18 +64,87 @@ export function LeftSpecPane({ topic, task, onRevealHint }: LeftSpecPaneProps) {
       <div className="border-b border-zinc-800 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-            {topic.phase} · Topic {topic.orderIndex} · Drill #{task.variantIndex}
+            {topic.phase} · Ch.{topic.orderIndex} · Drill #{task.variantIndex}/{topic.tasks.length}
           </span>
           <span className="rounded border border-zinc-800 bg-[#141820] px-2 py-0.5 font-mono text-[11px] text-zinc-300">
             Attempt {task.progress.attempts} of 3
           </span>
         </div>
         <h1 className="mt-1 text-sm font-semibold text-zinc-100">{topic.title}</h1>
+        <div className="mt-0.5 font-mono text-[10px] text-zinc-500">
+          {task.textbookRef ?? topic.textbookRef} — {task.title}
+        </div>
+
+        {/* 2-Tab Switcher: Brief vs Interactive Lesson/Animation */}
+        <div className="mt-2.5 grid grid-cols-2 gap-1 rounded border border-zinc-800 bg-[#090b0e] p-0.5 font-mono text-[11px]">
+          <button
+            type="button"
+            onClick={() => setPaneTab('brief')}
+            className={`rounded py-1 transition ${
+              paneTab === 'brief'
+                ? 'bg-[#171c26] font-semibold text-zinc-100'
+                : 'text-zinc-500 hover:text-zinc-300'
+            }`}
+          >
+            Task Brief
+          </button>
+          <button
+            type="button"
+            onClick={() => setPaneTab('lesson')}
+            className={`flex items-center justify-center gap-1 rounded py-1 transition ${
+              paneTab === 'lesson'
+                ? 'bg-sky-500/15 font-semibold text-sky-200'
+                : 'text-sky-400/80 hover:text-sky-200'
+            }`}
+          >
+            <Sparkles className="h-3 w-3" />
+            <span>Lesson &amp; Animate</span>
+          </button>
+        </div>
       </div>
 
-      {/* 5-Second Clarity Body: Goal, Checkpoints, Expected Output + Collapsed Extras */}
-      <div className="flex-1 space-y-3.5 overflow-y-auto p-4">
-        {/* 1. One-Line Goal */}
+      {paneTab === 'lesson' ? (
+        <div className="flex-1 space-y-3.5 overflow-y-auto p-4">
+          <ConceptAnimator visual={topic.visual} />
+
+          <section className="rounded border border-zinc-800 bg-[#090b0e] p-3">
+            <div className="mb-1.5 flex items-center justify-between">
+              <h2 className="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+                Textbook Key Points
+              </h2>
+              <span className="font-mono text-[10px] text-zinc-500">{topic.textbookRef}</span>
+            </div>
+            <ul className="space-y-1.5 text-xs leading-relaxed text-zinc-300">
+              {topic.lessonSummary.map((item, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <button
+            type="button"
+            onClick={() => setPaneTab('brief')}
+            className="w-full rounded border border-zinc-700 bg-[#141820] py-1.5 font-mono text-xs text-zinc-200 hover:bg-zinc-800"
+          >
+            Back to Task Brief →
+          </button>
+        </div>
+      ) : (
+        <div className="flex-1 space-y-3.5 overflow-y-auto p-4">
+          {task.variantIndex === 1 && (
+            <button
+              type="button"
+              onClick={() => setPaneTab('lesson')}
+              className="flex w-full items-center justify-between rounded border border-sky-500/25 bg-sky-500/5 px-2.5 py-1.5 font-mono text-[11px] text-sky-300 transition hover:border-sky-400/50 hover:bg-sky-500/10"
+            >
+              <span>New chapter: view step-by-step animation</span>
+              <span>Open →</span>
+            </button>
+          )}
+          {/* 1. One-Line Goal */}
         <section>
           <h2 className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
             Goal
@@ -325,6 +400,7 @@ export function LeftSpecPane({ topic, task, onRevealHint }: LeftSpecPaneProps) {
           </section>
         )}
       </div>
+      )}
     </aside>
   );
 }

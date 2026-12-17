@@ -1,4 +1,5 @@
 import type {
+  ConceptVisual,
   CrashNote,
   EvaluationOutcome,
   RecentWork,
@@ -20,6 +21,7 @@ export interface GlossaryEntry {
 
 export interface RawChallenge {
   title: string;
+  textbookRef?: string;
   howItWorks: string;
   tools: string[];
   recommendedTools: string[];
@@ -43,9 +45,13 @@ export interface RawTopic {
   orderIndex: number;
   phase: 'Core C' | 'Specialization';
   title: string;
+  textbookRef: string;
   howItWorks: string;
+  lessonSummary: string[];
+  visual: ConceptVisual;
   tools: string[];
   initialChallenge: RawChallenge;
+  presetDrills?: RawChallenge[];
 }
 
 export interface PersistedTaskProgress {
@@ -103,11 +109,12 @@ export function savePersistedState(state: PersistedState): void {
 
 function findGlossary(glossary: GlossaryEntry[], toolLabel: string): GlossaryEntry | undefined {
   const lower = toolLabel.toLowerCase();
-  return glossary.find(
-    (entry) =>
-      entry.key.toLowerCase() === lower ||
-      lower.includes(entry.key.toLowerCase().replace(/\([^)]*\)/g, '').replace(/\{.*\}/g, '').trim())
-  );
+  return glossary.find((entry) => {
+    const k = entry.key.toLowerCase();
+    if (k === lower) return true;
+    const stripped = k.replace(/\([^)]*\)/g, '').replace(/\{.*\}/g, '').trim();
+    return stripped.length >= 2 && lower.includes(stripped);
+  });
 }
 
 function buildToolHints(
@@ -158,6 +165,7 @@ export function buildTopicsFromStore(
   const topics: TopicData[] = rawTopics.map((rt) => {
     const challenges: RawChallenge[] = [
       rt.initialChallenge,
+      ...(rt.presetDrills ?? []),
       ...(state.extraDrills[rt.orderIndex] ?? []),
     ];
 
@@ -186,6 +194,7 @@ export function buildTopicsFromStore(
         topicId: rt.orderIndex,
         variantIndex,
         title: ch.title,
+        textbookRef: ch.textbookRef ?? rt.textbookRef,
         howItWorks: ch.howItWorks,
         tools: ch.tools,
         toolHints: buildToolHints(ch.tools, variantIndex, state.toolMastery, glossary),
@@ -230,7 +239,10 @@ export function buildTopicsFromStore(
       orderIndex: rt.orderIndex,
       phase: rt.phase,
       title: rt.title,
+      textbookRef: rt.textbookRef,
       howItWorks: rt.howItWorks,
+      lessonSummary: rt.lessonSummary,
+      visual: rt.visual,
       tools: rt.tools,
       cleared: Boolean(state.clearedTopics[rt.orderIndex]),
       locked: rt.phase === 'Specialization' && !specializationUnlocked,
