@@ -99,9 +99,9 @@ export function RightReviewPane({
   };
 
   return (
-    <aside className="flex h-full flex-col overflow-hidden bg-[#0d1015] lg:w-[28%]">
+    <aside className="flex h-full flex-col overflow-hidden bg-[#080808]/90 backdrop-blur-md lg:w-[28%]">
       {/* Header */}
-      <div className="border-b border-zinc-800 px-4 py-3">
+      <div className="border-b border-white/10 px-4 py-3">
         <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
           Senior Engineer Review
         </div>
@@ -315,7 +315,7 @@ export function RightReviewPane({
       </div>
 
       {/* Bottom Concept Clarification */}
-      <div className="border-t border-zinc-800 bg-[#0f1217] p-3">
+      <div className="border-t border-white/10 bg-[#0a0a0a]/90 p-3 backdrop-blur-md">
         {selectedCode && (
           <div className="mb-1.5 truncate rounded border border-zinc-800 bg-[#090b0e] px-2 py-1 font-mono text-[10px] text-sky-300">
             Selected: {selectedCode}

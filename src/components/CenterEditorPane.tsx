@@ -68,11 +68,11 @@ export function CenterEditorPane({
   const submitDisabled = !hasRunCurrentCode || running || submitting || !code.trim();
 
   return (
-    <main className="flex h-full flex-col overflow-hidden border-b border-zinc-800 bg-[#0b0d11] lg:w-[42%] lg:border-b-0 lg:border-r">
+    <main className="flex h-full flex-col overflow-hidden border-b border-white/10 bg-[#050505]/95 lg:w-[42%] lg:border-b-0 lg:border-r">
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-[#0f1217] px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0a0a0a]/90 px-3 py-2 backdrop-blur-md">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs text-zinc-300">main.c</span>
+          <span className="font-mono text-xs text-zinc-200">main.c</span>
           {!hasRunCurrentCode && (
             <span className="font-mono text-[10px] text-amber-400/90">
               run local required before submit
@@ -85,7 +85,7 @@ export function CenterEditorPane({
             <button
               type="button"
               onClick={onClearEditor}
-              className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-[11px] text-zinc-300 hover:bg-zinc-800"
+              className="rounded border border-white/15 bg-white/[0.04] px-2 py-1 font-mono text-[11px] text-zinc-300 hover:bg-white/10"
             >
               Clear Editor
             </button>
@@ -95,7 +95,7 @@ export function CenterEditorPane({
             type="button"
             onClick={onResetTask}
             title="Reset task state and starter code"
-            className="rounded border border-zinc-800 bg-[#141820] p-1.5 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+            className="rounded border border-white/10 bg-white/[0.03] p-1.5 text-zinc-400 hover:border-white/25 hover:text-zinc-200"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -105,7 +105,7 @@ export function CenterEditorPane({
             onClick={onRunLocal}
             disabled={running || submitting}
             title="Ctrl+Enter"
-            className="flex items-center gap-1.5 rounded border border-zinc-700 bg-[#181d27] px-2.5 py-1 text-xs font-medium text-zinc-100 hover:bg-[#202736] disabled:opacity-45"
+            className="flex items-center gap-1.5 rounded border border-white/15 bg-white/[0.06] px-2.5 py-1 text-xs font-medium text-zinc-100 hover:bg-white/15 disabled:opacity-45"
           >
             {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
             <span>Run Local</span>
@@ -116,7 +116,7 @@ export function CenterEditorPane({
             onClick={onSubmit}
             disabled={submitDisabled}
             title="Ctrl+Shift+Enter (requires Run Local on current code)"
-            className="flex items-center gap-1.5 rounded bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
+            className="flex items-center gap-1.5 rounded bg-white px-3 py-1 text-xs font-semibold text-black hover:bg-zinc-200 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-zinc-500"
           >
             {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
             <span>{status === 'LOCKED_REWRITE' ? 'Submit Rewrite' : 'Submit for Review'}</span>
@@ -147,8 +147,8 @@ export function CenterEditorPane({
       </div>
 
       {/* Bottom Output Console */}
-      <div className="flex h-48 shrink-0 flex-col border-t border-zinc-800 bg-[#090b0e]">
-        <div className="flex items-center justify-between border-b border-zinc-800/80 px-3 py-1.5">
+      <div className="flex h-48 shrink-0 flex-col border-t border-white/10 bg-[#060606]/95">
+        <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5">
           <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
             <Terminal className="h-3.5 w-3.5 text-zinc-500" />
             <span>Compiler &amp; Execution Output</span>

@@ -23,7 +23,7 @@ export function NotesModal({
 
   const handleExport = () => {
     const md = [
-      '# Engineering Workbench — Crash Notes',
+      '# The Raw Bench — Crash Notes (The Mozzerella Company)',
       '',
       ...notes.map((n) => `- **[${n.task_title}]** (${n.created_at}): ${n.note}`),
     ].join('\n');
@@ -48,9 +48,9 @@ export function NotesModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-      <div className="flex max-h-[80vh] w-full max-w-xl flex-col rounded-lg border border-zinc-800 bg-[#0f1217] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+      <div className="flex max-h-[80vh] w-full max-w-xl flex-col rounded-xl border border-white/10 bg-[#0a0a0a] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
           <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-200">
             Persistent Crash Notes
           </h2>

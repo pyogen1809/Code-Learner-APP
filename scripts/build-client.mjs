@@ -32,9 +32,19 @@ async function writeHtml() {
   await fs.writeFile(path.join(distDir, 'index.html'), prodHtml, 'utf8');
 }
 
+async function copyPublic() {
+  const pubDir = path.join(rootDir, 'public');
+  try {
+    await fs.cp(pubDir, distDir, { recursive: true });
+  } catch {
+    // no public dir
+  }
+}
+
 async function main() {
   await buildCss();
   await writeHtml();
+  await copyPublic();
 
   const ctx = await esbuild.context({
     entryPoints: [path.join(rootDir, 'src', 'main.tsx')],

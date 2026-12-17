@@ -107,6 +107,20 @@ export function savePersistedState(state: PersistedState): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+export function parseImportedState(raw: string): PersistedState {
+  const parsed = JSON.parse(raw) as Partial<PersistedState>;
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Invalid progress file format.');
+  }
+  return {
+    clearedTopics: parsed.clearedTopics && typeof parsed.clearedTopics === 'object' ? parsed.clearedTopics : {},
+    extraDrills: parsed.extraDrills && typeof parsed.extraDrills === 'object' ? parsed.extraDrills : {},
+    progress: parsed.progress && typeof parsed.progress === 'object' ? parsed.progress : {},
+    toolMastery: parsed.toolMastery && typeof parsed.toolMastery === 'object' ? parsed.toolMastery : {},
+    notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+  };
+}
+
 function findGlossary(glossary: GlossaryEntry[], toolLabel: string): GlossaryEntry | undefined {
   const lower = toolLabel.toLowerCase();
   return glossary.find((entry) => {

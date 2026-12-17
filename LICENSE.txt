@@ -1,0 +1,35 @@
+PROPRIETARY SOFTWARE & SOURCE CODE LICENSE
+
+The Raw Bench (Public Beta)
+Copyright (c) 2026 The Mozzerella Company. All rights reserved.
+
+1. PROPRIETARY OWNERSHIP & NO COPYING
+All source code, curriculum structure, interactive visualizers, user interface
+designs, branding, concepts, and documentation comprising The Raw Bench
+are the sole and exclusive property of The Mozzerella Company.
+
+You may NOT:
+- Copy, clone, mirror, scrape, republish, redistribute, or publicly host this
+  code or substantial portions of it without prior written authorization from
+  The Mozzerella Company.
+- Reverse-engineer, decompile, adapt, or create derivative works or competing
+  products or services based on this Software or its content.
+- Monetize, sublicense, sell, or use this Software or its source code for any
+  commercial purpose without an explicit written commercial license.
+
+2. PERMITTED BETA TESTING USE
+Access to the hosted web application is provided free of charge strictly for
+personal, educational evaluation and Beta testing. Viewing this source code does
+not grant any copyright, trademark, brand, or redistribution rights.
+
+3. BETA STATUS, DISCLAIMER OF WARRANTIES ("AS-IS") & NO LIABILITY
+THIS SOFTWARE IS A BETA VERSION PROVIDED FOR TESTING PURPOSES "AS-IS" AND
+"AS-AVAILABLE", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
+NON-INFRINGEMENT, DATA RETENTION, OR UNINTERRUPTED AVAILABILITY.
+
+IN NO EVENT SHALL THE MOZZERELLA COMPANY OR ITS DEVELOPERS BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR EXEMPLARY DAMAGES,
+INCLUDING BUT NOT LIMITED TO LOST PROGRESS, COMPILER/SANDBOX OUTAGES, THIRD-PARTY
+API CHARGES OR RATE LIMITS, OR DATA LOSS ARISING OUT OF OR IN CONNECTION WITH
+YOUR USE OF THIS BETA SOFTWARE.

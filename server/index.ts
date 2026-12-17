@@ -15,5 +15,5 @@ if (fs.existsSync(distDir)) {
 }
 
 app.listen(PORT, () => {
-  console.log(`Engineering Code Workbench listening on http://localhost:${PORT}`);
+  console.log(`The Raw Bench listening on http://localhost:${PORT}`);
 });

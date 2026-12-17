@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, getStoredGeminiKey } from './api';
+import { BinaryBackdrop } from './components/BinaryBackdrop';
 import { CenterEditorPane } from './components/CenterEditorPane';
 import { HomeView } from './components/HomeView';
 import { LeftSpecPane } from './components/LeftSpecPane';
 import { NotesModal } from './components/NotesModal';
 import { RightReviewPane } from './components/RightReviewPane';
 import { SettingsModal } from './components/SettingsModal';
+import { SplashScreen } from './components/SplashScreen';
+import { TermsModal } from './components/TermsModal';
 import { WorkbenchHeader } from './components/WorkbenchHeader';
 import {
   buildTopicsFromStore,
   computeRecentWork,
   loadPersistedState,
+  parseImportedState,
   savePersistedState,
   taskKey,
   type GlossaryEntry,
@@ -20,7 +24,7 @@ import {
 import type { RecentWork, RunResult } from './types';
 
 export default function App() {
-  const [view, setView] = useState<'home' | 'workbench'>('home');
+  const [view, setView] = useState<'splash' | 'home' | 'workbench'>('splash');
   const [rawTopics, setRawTopics] = useState<RawTopic[]>([]);
   const [glossary, setGlossary] = useState<GlossaryEntry[]>([]);
   const [persisted, setPersisted] = useState<PersistedState>(() => loadPersistedState());
@@ -38,11 +42,13 @@ export default function App() {
   const [practicing, setPracticing] = useState(false);
 
   const [compilerDetail, setCompilerDetail] = useState('detecting...');
+  const [isVercel, setIsVercel] = useState(false);
   const [hasServerGeminiKey, setHasServerGeminiKey] = useState(false);
   const [clientKeySet, setClientKeySet] = useState(() => Boolean(getStoredGeminiKey()));
 
   const [showNotes, setShowNotes] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
 
   const updatePersisted = useCallback((updater: (prev: PersistedState) => PersistedState) => {
     setPersisted((prev) => {
@@ -66,6 +72,7 @@ export default function App() {
     Promise.all([api.health(), api.getCurriculum()])
       .then(([health, curr]) => {
         setCompilerDetail(health.compiler.detail);
+        setIsVercel(health.isVercel);
         setHasServerGeminiKey(health.hasServerGeminiKey);
         setRawTopics(curr.topics);
         setGlossary(curr.glossary);
@@ -335,12 +342,33 @@ export default function App() {
     setView('workbench');
   };
 
+  const handleExportProgress = () => {
+    const blob = new Blob([JSON.stringify(persisted, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `workbench-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportProgress = (fileText: string) => {
+    const restored = parseImportedState(fileText);
+    savePersistedState(restored);
+    setPersisted(restored);
+  };
+
   const aiEnabled = hasServerGeminiKey || clientKeySet;
   const nextTopic = topics[activeTopicIndex + 1];
 
   return (
     <>
-      {view === 'home' ? (
+      {view === 'splash' ? (
+        <SplashScreen
+          onContinue={() => setView('home')}
+          onOpenTerms={() => setShowTerms(true)}
+        />
+      ) : view === 'home' ? (
         <HomeView
           hasStarted={hasStarted}
           recentWork={recentWork}
@@ -349,9 +377,13 @@ export default function App() {
           onStartC={() => setView('workbench')}
           onResume={handleResume}
           onOpenAiSetup={() => setShowSettings(true)}
+          onOpenTerms={() => setShowTerms(true)}
+          onExportProgress={handleExportProgress}
+          onImportProgress={handleImportProgress}
         />
       ) : (
-        <div className="flex h-screen flex-col overflow-hidden bg-[#0b0d11] text-zinc-100">
+        <div className="relative flex h-screen flex-col overflow-hidden bg-[#030303] text-[#e0e0e0]">
+          <BinaryBackdrop subtle />
           <WorkbenchHeader
             topics={topics}
             activeTopicIndex={activeTopicIndex}
@@ -368,7 +400,7 @@ export default function App() {
           />
 
           {currentTopic && currentTask ? (
-            <div className="flex flex-1 flex-col overflow-hidden lg:flex-row">
+            <div className="relative z-10 flex flex-1 flex-col overflow-hidden lg:flex-row">
               <LeftSpecPane
                 topic={currentTopic}
                 task={currentTask}
@@ -466,6 +498,7 @@ export default function App() {
       {showSettings && (
         <SettingsModal
           compilerDetail={compilerDetail}
+          isVercel={isVercel}
           hasServerGeminiKey={hasServerGeminiKey}
           onSaved={(serverKeyActive) => {
             setHasServerGeminiKey(serverKeyActive);
@@ -474,6 +507,8 @@ export default function App() {
           onClose={() => setShowSettings(false)}
         />
       )}
+
+      {showTerms && <TermsModal onClose={() => setShowTerms(false)} />}
     </>
   );
 }

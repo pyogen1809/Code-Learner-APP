@@ -59,14 +59,14 @@ export function LeftSpecPane({ topic, task, onRevealHint }: LeftSpecPaneProps) {
   };
 
   return (
-    <aside className="flex h-full flex-col overflow-hidden border-b border-zinc-800 bg-[#0d1015] lg:w-[30%] lg:border-b-0 lg:border-r">
+    <aside className="flex h-full flex-col overflow-hidden border-b border-white/10 bg-[#080808]/90 backdrop-blur-md lg:w-[30%] lg:border-b-0 lg:border-r">
       {/* Compact Header */}
-      <div className="border-b border-zinc-800 px-4 py-3">
+      <div className="border-b border-white/10 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
             {topic.phase} · Ch.{topic.orderIndex} · Drill #{task.variantIndex}/{topic.tasks.length}
           </span>
-          <span className="rounded border border-zinc-800 bg-[#141820] px-2 py-0.5 font-mono text-[11px] text-zinc-300">
+          <span className="rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-zinc-300">
             Attempt {task.progress.attempts} of 3
           </span>
         </div>
@@ -76,14 +76,14 @@ export function LeftSpecPane({ topic, task, onRevealHint }: LeftSpecPaneProps) {
         </div>
 
         {/* 2-Tab Switcher: Brief vs Interactive Lesson/Animation */}
-        <div className="mt-2.5 grid grid-cols-2 gap-1 rounded border border-zinc-800 bg-[#090b0e] p-0.5 font-mono text-[11px]">
+        <div className="mt-2.5 grid grid-cols-2 gap-1 rounded border border-white/10 bg-black/50 p-0.5 font-mono text-[11px]">
           <button
             type="button"
             onClick={() => setPaneTab('brief')}
             className={`rounded py-1 transition ${
               paneTab === 'brief'
-                ? 'bg-[#171c26] font-semibold text-zinc-100'
-                : 'text-zinc-500 hover:text-zinc-300'
+                ? 'bg-white font-semibold text-black'
+                : 'text-zinc-400 hover:text-zinc-200'
             }`}
           >
             Task Brief
@@ -93,8 +93,8 @@ export function LeftSpecPane({ topic, task, onRevealHint }: LeftSpecPaneProps) {
             onClick={() => setPaneTab('lesson')}
             className={`flex items-center justify-center gap-1 rounded py-1 transition ${
               paneTab === 'lesson'
-                ? 'bg-sky-500/15 font-semibold text-sky-200'
-                : 'text-sky-400/80 hover:text-sky-200'
+                ? 'bg-white font-semibold text-black'
+                : 'text-zinc-300 hover:text-white'
             }`}
           >
             <Sparkles className="h-3 w-3" />

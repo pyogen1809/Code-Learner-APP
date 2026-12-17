@@ -1,5 +1,6 @@
-import { FileText, Settings, Terminal } from 'lucide-react';
+import { FileText, Settings } from 'lucide-react';
 import type { TopicData } from '../types';
+import { RawBenchLogo } from './RawBenchLogo';
 
 interface WorkbenchHeaderProps {
   topics: TopicData[];
@@ -35,17 +36,21 @@ export function WorkbenchHeader({
   const activeTopic = topics[activeTopicIndex];
 
   return (
-    <header className="flex h-11 shrink-0 items-center justify-between border-b border-zinc-800 bg-[#0f1217] px-3 text-xs">
+    <header className="relative z-10 flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-[#0a0a0a]/85 px-3 text-xs backdrop-blur-xl">
       <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"
           onClick={onGoHome}
-          title="Back to Workbench Home"
-          className="flex shrink-0 items-center gap-2 rounded px-1.5 py-1 text-left transition hover:bg-zinc-800/70"
+          title="Back to Home"
+          className="flex shrink-0 items-center gap-2 rounded px-1.5 py-1 text-left transition hover:bg-white/[0.06]"
         >
-          <Terminal className="h-4 w-4 text-zinc-400" />
-          <span className="font-semibold tracking-tight text-zinc-100">
-            Engineering Code Workbench
+          <RawBenchLogo className="h-5 w-4 text-[#e0e0e0]" />
+          <span className="font-bold tracking-tight text-[#e0e0e0]">
+            The Raw Bench
+          </span>
+          <span className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[9px] text-zinc-300 md:inline-flex">
+            <img src="/mozzerella-logo.png" alt="Mozzerella" className="h-3.5 w-3.5 object-contain" />
+            <span>Beta · Mozzerella</span>
           </span>
         </button>
 
@@ -55,7 +60,7 @@ export function WorkbenchHeader({
           aria-label="Select topic"
           value={activeTopicIndex}
           onChange={(e) => onSelectTopic(Number(e.target.value))}
-          className="max-w-[270px] rounded border border-zinc-800 bg-[#0b0d11] px-2 py-1 font-mono text-[11px] text-zinc-200 outline-none focus:border-zinc-600"
+          className="max-w-[260px] rounded border border-white/10 bg-[#050505] px-2 py-1 font-mono text-[11px] text-zinc-200 outline-none focus:border-white/30"
         >
           <optgroup label={`Core C (${clearedCore}/${coreTopics.length} cleared)`}>
             {topics
